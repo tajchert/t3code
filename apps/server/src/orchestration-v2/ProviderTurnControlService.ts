@@ -9,7 +9,6 @@ import {
   ProviderTurnId,
   RunAttemptId,
   ThreadId,
-  withMessageSenderNote,
 } from "@t3tools/contracts";
 import type * as DateTime from "effect/DateTime";
 import * as Context from "effect/Context";
@@ -24,6 +23,7 @@ import * as McpAppModelContext from "../mcpApps/McpAppModelContext.ts";
 import * as EventSink from "./EventSink.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
 import * as ProviderSessionManager from "./ProviderSessionManager.ts";
+import { providerTextWithThreadMessageSender } from "./ThreadMessageSender.ts";
 
 const INTERRUPT_CONFIRMATION_TIMEOUT = "2 seconds";
 
@@ -446,13 +446,14 @@ export const layer: Layer.Layer<
               ...(appContext.length === 0 ? {} : { appContext }),
               message: {
                 messageId: message.id,
-                text: withMessageSenderNote(
+                text: yield* providerTextWithThreadMessageSender(projections, {
+                  threadId: input.threadId,
                   message,
-                  projectComposerContextForProvider({
+                  text: projectComposerContextForProvider({
                     text: message.text,
                     records: message.context?.records ?? [],
                   }),
-                ),
+                }),
                 attachments: message.attachments,
                 createdBy: message.createdBy,
                 creationSource: message.creationSource,
