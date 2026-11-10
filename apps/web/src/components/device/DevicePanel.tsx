@@ -403,7 +403,10 @@ export function DevicePanel(props: {
                                 </span>
                                 <span className="flex min-w-0 gap-1 text-xs text-muted-foreground">
                                   <span className="truncate">
-                                    {state.hosts.find((host) => host.id === device.hostId)?.label}
+                                    {device.sharedFrom
+                                      ? gt`Shared from ${{ host: device.sharedFrom }}`
+                                      : state.hosts.find((host) => host.id === device.hostId)
+                                          ?.label}
                                   </span>
                                   <span className="shrink-0">
                                     {`· ${device.version} ${device.physical ? `· ${gt({ context: "physical device, not a simulator" })`Physical`} ` : ""}· ${device.booted ? gt({ context: "device state" })`Running` : gt({ context: "device state" })`Stopped`}`}
